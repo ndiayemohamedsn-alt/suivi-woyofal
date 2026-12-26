@@ -1,0 +1,1464 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Suivi Senelec Woyofal — Gestion Locale</title>
+  <style>
+    /* =========================================
+       VARIABLES DE THÈME (CLAIR / SOMBRE)
+       ========================================= */
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #0ea5e9;
+      --primary-hover: #0284c7;
+      --primary-soft: rgba(14, 165, 233, 0.12);
+      --success: #10b981;
+      --success-soft: rgba(16, 185, 129, 0.12);
+      --warning: #f59e0b;
+      --warning-soft: rgba(245, 158, 11, 0.12);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.12);
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-alt: #1a2540;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #253352;
+      --primary: #38bdf8;
+      --primary-hover: #0ea5e9;
+      --primary-soft: rgba(56, 189, 248, 0.15);
+      --success: #34d399;
+      --success-soft: rgba(52, 211, 153, 0.15);
+      --warning: #fbbf24;
+      --warning-soft: rgba(251, 191, 36, 0.15);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.15);
+      --shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font);
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      padding-bottom: 48px;
+    }
+
+    /* =========================================
+       EN-TÊTE & NAVIGATION
+       ========================================= */
+    .header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), #0284c7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 20px;
+      box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.12rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tabs {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 16px;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 12px 14px;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      white-space: nowrap;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    /* =========================================
+       CONTENEUR & GRILLES
+       ========================================= */
+    .container {
+      max-width: 1120px;
+      margin: 20px auto 0;
+      padding: 0 16px;
+    }
+
+    .tab-panel { display: none; animation: fadeIn 0.22s ease; }
+    .tab-panel.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-card {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 6px;
+    }
+
+    .kpi-value {
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+    }
+    .badge-primary { background: var(--primary-soft); color: var(--primary); }
+    .badge-success { background: var(--success-soft); color: var(--success); }
+    .badge-warning { background: var(--warning-soft); color: var(--warning); }
+    .badge-danger { background: var(--danger-soft); color: var(--danger); }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .section-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* =========================================
+       JAUGE DE TRANCHE WOYOFAL
+       ========================================= */
+    .progress-wrap {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      height: 18px;
+      overflow: hidden;
+      margin: 10px 0 8px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--success), var(--primary));
+      transition: width 0.4s ease;
+    }
+    .progress-bar.warning { background: linear-gradient(90deg, var(--warning), #f97316); }
+    .progress-bar.danger { background: linear-gradient(90deg, #f97316, var(--danger)); }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* =========================================
+       BOUTONS & FORMULAIRES
+       ========================================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-outline {
+      background: var(--surface-alt);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      padding: 5px 10px;
+      font-size: 0.78rem;
+    }
+    .btn-danger:hover { background: var(--danger); color: #fff; }
+
+    .btn-icon {
+      padding: 8px 10px;
+      font-size: 1rem;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    input, select, textarea {
+      font-family: inherit;
+      font-size: 0.92rem;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      width: 100%;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--primary);
+    }
+
+    /* =========================================
+       TABLEAUX RESPONSIVES
+       ========================================= */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      text-align: left;
+      min-width: 580px;
+    }
+
+    th {
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: var(--surface-alt); }
+
+    .text-right { text-align: right; }
+    .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+
+    /* =========================================
+       GRAPHIQUES SVG
+       ========================================= */
+    .chart-box {
+      width: 100%;
+      overflow-x: auto;
+    }
+    .chart-svg {
+      width: 100%;
+      height: auto;
+      min-height: 220px;
+      display: block;
+    }
+    .chart-tooltip {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+      min-height: 20px;
+    }
+
+    /* =========================================
+       CODES & FICHES INFOS
+       ========================================= */
+    .codes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .code-item {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .code-pill {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-family: ui-monospace, monospace;
+      font-weight: 800;
+      font-size: 1.05rem;
+      padding: 6px 10px;
+      border-radius: 8px;
+      min-width: 54px;
+      text-align: center;
+    }
+
+    .sim-result {
+      margin-top: 14px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+    }
+
+    /* =========================================
+       NOTIFICATIONS (TOAST) & MODALE
+       ========================================= */
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      left: 20px;
+      max-width: 360px;
+      margin-left: auto;
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .toast {
+      background: var(--text);
+      color: var(--surface);
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+      animation: slideUp 0.25s ease;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 150;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      max-width: 400px;
+      width: 100%;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+    }
+    .modal-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 8px; }
+    .modal-body { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 18px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
+
+    .footer-note {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 28px;
+      padding: 0 16px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- EN-TÊTE -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">⚡</div>
+        <div>
+          <div class="brand-title">Suivi Senelec Woyofal</div>
+          <div class="brand-sub">Tableau de bord local • 100 % hors ligne</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-outline btn-icon" id="btnTheme" title="Basculer thème clair/sombre">🌙</button>
+        <button class="btn btn-outline" id="btnExportJson">Export JSON</button>
+        <button class="btn btn-outline" id="btnExportCsv">Export CSV</button>
+        <label class="btn btn-outline" style="margin:0; cursor:pointer;">
+          Import JSON
+          <input type="file" id="inputImportJson" accept=".json" style="display:none;">
+        </label>
+        <button class="btn btn-danger" id="btnReset">Réinitialiser</button>
+      </div>
+    </div>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="dashboard">📊 Tableau de bord</button>
+      <button class="tab-btn" data-tab="releves">⏱️ Relevés (801)</button>
+      <button class="tab-btn" data-tab="recharges">💳 Recharges & Simulateur</button>
+      <button class="tab-btn" data-tab="infos">ℹ️ Codes & Équipements</button>
+    </nav>
+  </header>
+
+  <main class="container">
+
+    <!-- =====================================
+         ONGLET 1 : TABLEAU DE BORD
+         ===================================== -->
+    <section id="tab-dashboard" class="tab-panel active">
+
+      <!-- Cartes KPI -->
+      <div class="kpi-grid">
+        <div class="card kpi-card">
+          <div class="kpi-label">Solde actuel (801)</div>
+          <div class="kpi-value" id="kpiSolde">-- kWh</div>
+          <div class="kpi-sub" id="kpiSoldeDate">Dernier relevé : --</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="kpi-label">Moyenne globale</div>
+          <div class="kpi-value" id="kpiMoyenneGlobale">-- kWh/j</div>
+          <div class="kpi-sub" id="kpiComparaisonAncien">vs 11.3 kWh/j (ancien)</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="kpi-label">Rythme récent</div>
+          <div class="kpi-value" id="kpiRythmeRecent">-- kWh/j</div>
+          <div class="kpi-sub" id="kpiRythmePeriode">Dernière période</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="kpi-label">Autonomie estimée</div>
+          <div class="kpi-value" id="kpiAutonomieJours">-- j</div>
+          <div class="kpi-sub" id="kpiEcheanceDate">Échéance : --</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="kpi-label">Conso cumulée</div>
+          <div class="kpi-value" id="kpiConsoCumulee">-- kWh</div>
+          <div class="kpi-sub" id="kpiDureeTotale">Depuis le 20 nov. 2026</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="kpi-label">Coût moyen réel</div>
+          <div class="kpi-value" id="kpiCoutMoyen">-- F/kWh</div>
+          <div class="kpi-sub" id="kpiTotalDepense">Total acheté : --</div>
+        </div>
+      </div>
+
+      <!-- Jauge 1ère tranche Woyofal -->
+      <div class="card" style="margin-bottom: 20px;">
+        <div class="section-title">
+          <span>🎯 1ère Tranche Sociale Woyofal (Mois en cours)</span>
+          <span class="badge badge-primary" id="trancheBadge">0 / 150 kWh</span>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-bar" id="trancheBar" style="width: 0%;"></div>
+        </div>
+        <div class="progress-meta">
+          <span id="trancheDetailLeft">Acheté ce mois-ci : -- kWh</span>
+          <span id="trancheDetailRight">Réinitialisation le 1er du mois à 00h00</span>
+        </div>
+      </div>
+
+      <!-- Ajout rapide relevé -->
+      <div class="card" style="margin-bottom: 20px;">
+        <div class="section-title"><span>⚡ Ajout rapide d'un relevé (code 801)</span></div>
+        <form id="formQuickReleve" class="form-grid">
+          <div class="form-group">
+            <label for="quickDate">Date & heure</label>
+            <input type="datetime-local" id="quickDate" required>
+          </div>
+          <div class="form-group">
+            <label for="quickKwh">Solde affiché (kWh)</label>
+            <input type="number" step="0.01" min="0" id="quickKwh" placeholder="Ex: 25.40" required>
+          </div>
+          <div class="form-group">
+            <label for="quickNote">Note (optionnel)</label>
+            <input type="text" id="quickNote" placeholder="Ex: Relevé du matin">
+          </div>
+          <div class="form-group">
+            <button type="submit" class="btn btn-primary" style="width:100%;">+ Enregistrer le relevé</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Graphiques SVG hors ligne -->
+      <div class="grid-2">
+        <div class="card">
+          <div class="section-title"><span>📉 Évolution du solde (kWh)</span></div>
+          <div class="chart-box" id="chartSoldeContainer"></div>
+          <div class="chart-tooltip" id="chartSoldeTooltip">Survolez ou touchez un point pour voir le détail.</div>
+        </div>
+        <div class="card">
+          <div class="section-title"><span>📊 Rythme journalier (kWh/jour)</span></div>
+          <div class="chart-box" id="chartRythmeContainer"></div>
+          <div class="chart-tooltip" id="chartRythmeTooltip">Consommation moyenne sur chaque période entre deux relevés.</div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- =====================================
+         ONGLET 2 : RELEVÉS (801)
+         ===================================== -->
+    <section id="tab-releves" class="tab-panel">
+      <div class="card" style="margin-bottom: 20px;">
+        <div class="section-title"><span>➕ Ajouter un relevé (code 801)</span></div>
+        <form id="formAddReleve" class="form-grid">
+          <div class="form-group">
+            <label for="relDate">Date & heure</label>
+            <input type="datetime-local" id="relDate" required>
+          </div>
+          <div class="form-group">
+            <label for="relKwh">Solde restant (kWh)</label>
+            <input type="number" step="0.01" min="0" id="relKwh" placeholder="Ex: 19.50" required>
+          </div>
+          <div class="form-group">
+            <label for="relNote">Note / Contexte</label>
+            <input type="text" id="relNote" placeholder="Ex: Après recharge ou relevé normal">
+          </div>
+          <div class="form-group">
+            <button type="submit" class="btn btn-primary" style="width:100%;">Enregistrer</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          <span>📋 Historique chronologique des relevés</span>
+          <span class="badge badge-primary" id="countReleves">0 relevé</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date & heure</th>
+                <th class="text-right">Solde (kWh)</th>
+                <th class="text-right">Conso période</th>
+                <th class="text-right">Durée</th>
+                <th class="text-right">Rythme (kWh/j)</th>
+                <th>Note</th>
+                <th class="text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyReleves"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================
+         ONGLET 3 : RECHARGES & SIMULATEUR
+         ===================================== -->
+    <section id="tab-recharges" class="tab-panel">
+      <div class="grid-2">
+        <!-- Ajout d'une recharge -->
+        <div class="card">
+          <div class="section-title"><span>💳 Enregistrer une recharge</span></div>
+          <form id="formAddRecharge" class="form-grid" style="grid-template-columns: 1fr;">
+            <div class="form-group">
+              <label for="recDate">Date & heure</label>
+              <input type="datetime-local" id="recDate" required>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+              <div class="form-group">
+                <label for="recMontant">Montant payé (FCFA)</label>
+                <input type="number" step="1" min="100" id="recMontant" placeholder="Ex: 5000" required>
+              </div>
+              <div class="form-group">
+                <label for="recKwh">kWh crédités</label>
+                <input type="number" step="0.01" min="0.01" id="recKwh" placeholder="Ex: 59.50" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="recNote">Note / Tranche</label>
+              <input type="text" id="recNote" placeholder="Ex: 1ère tranche + redevance 429 F">
+            </div>
+            <button type="submit" class="btn btn-primary">+ Ajouter la recharge</button>
+          </form>
+        </div>
+
+        <!-- Simulateur Woyofal -->
+        <div class="card">
+          <div class="section-title">
+            <span>🧮 Simulateur Tarifaire Woyofal</span>
+            <span class="badge badge-success">DPP</span>
+          </div>
+          <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:12px;">
+            Domestique Petite Puissance : <strong>T1 (0–150 kWh)</strong> à 82,00 F HT (+2,5% taxe comm.), <strong>T2 (151–250 kWh)</strong> à 136,49 F HT (+2,5%), <strong>&gt;250 kWh</strong> + TVA 18%.
+          </p>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="simMontant">Montant à simuler (FCFA)</label>
+              <input type="number" id="simMontant" value="5000" min="100" step="100">
+            </div>
+            <div class="form-group">
+              <label for="simDejaAchete">kWh déjà achetés ce mois</label>
+              <input type="number" id="simDejaAchete" value="150.75" min="0" step="0.5">
+            </div>
+            <div class="form-group" style="justify-content:center;">
+              <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+                <input type="checkbox" id="simRedevance" style="width:auto;">
+                Déduire redevance (429 F)
+              </label>
+            </div>
+          </div>
+          <div class="sim-result" id="simResult"></div>
+        </div>
+      </div>
+
+      <!-- Tableau des recharges -->
+      <div class="card">
+        <div class="section-title">
+          <span>🧾 Historique des recharges</span>
+          <span class="badge badge-primary" id="countRecharges">0 recharge</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date & heure</th>
+                <th class="text-right">Montant (FCFA)</th>
+                <th class="text-right">kWh crédités</th>
+                <th class="text-right">Prix / kWh</th>
+                <th>Note</th>
+                <th class="text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyRecharges"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================
+         ONGLET 4 : INFOS & CODES WOYOFAL
+         ===================================== -->
+    <section id="tab-infos" class="tab-panel">
+      <div class="card" style="margin-bottom: 20px;">
+        <div class="section-title"><span>🔢 Codes utilitaires du compteur Woyofal</span></div>
+        <div class="codes-grid">
+          <div class="code-item"><div class="code-pill">800</div><div><strong>Solde restant</strong><div style="font-size:0.8rem; color:var(--text-muted);">Affiche le crédit en kWh</div></div></div>
+          <div class="code-item"><div class="code-pill">801</div><div><strong>Solde restant</strong><div style="font-size:0.8rem; color:var(--text-muted);">Affiche le crédit en kWh (selon modèle)</div></div></div>
+          <div class="code-item"><div class="code-pill">804</div><div><strong>N° de série</strong><div style="font-size:0.8rem; color:var(--text-muted);">Identifiant compteur (11 chiffres)</div></div></div>
+          <div class="code-item"><div class="code-pill">807</div><div><strong>Tension réseau</strong><div style="font-size:0.8rem; color:var(--text-muted);">En Volts (~220–230 V normal)</div></div></div>
+          <div class="code-item"><div class="code-pill">808</div><div><strong>Puissance directe</strong><div style="font-size:0.8rem; color:var(--text-muted);">Consommation instantanée en kW</div></div></div>
+          <div class="code-item"><div class="code-pill">812</div><div><strong>Couper le bip</strong><div style="font-size:0.8rem; color:var(--text-muted);">Stoppe l'alerte de solde faible</div></div></div>
+          <div class="code-item"><div class="code-pill">814</div><div><strong>Conso du mois</strong><div style="font-size:0.8rem; color:var(--text-muted);">Cumul consommé mois en cours</div></div></div>
+          <div class="code-item"><div class="code-pill">820</div><div><strong>Mois précédent</strong><div style="font-size:0.8rem; color:var(--text-muted);">Consommation totale du mois M-1</div></div></div>
+          <div class="code-item"><div class="code-pill">830</div><div><strong>Dernier code</strong><div style="font-size:0.8rem; color:var(--text-muted);">Dernière recharge (20 chiffres)</div></div></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="section-title"><span>🏠 Fiche foyer & Équipements</span></div>
+          <ul style="list-style:none; display:flex; flex-direction:column; gap:8px; font-size:0.9rem;">
+            <li>• <strong>Installation Woyofal :</strong> 20 novembre 2026 à 13h00</li>
+            <li>• <strong>Ancien compteur :</strong> 700 kWh / 62 jours (<strong>11,3 kWh/jour</strong>)</li>
+            <li>• <strong>Réfrigérateur :</strong> <span class="badge badge-warning">226 W mesuré</span> (compresseur actif)</li>
+            <li>• <strong>Modem WiFi + répéteur + 1 chargeur :</strong> <span class="badge badge-primary">30 W mesuré</span> (0,72 kWh/j)</li>
+            <li>• <strong>Autres équipements :</strong> 2 TV, 6 ampoules LED, 4 ventilateurs, 5 téléphones</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="section-title"><span>✅ Diagnostic technique (code 808)</span></div>
+          <p style="font-size:0.9rem; margin-bottom:10px;">
+            <span class="badge badge-success">Installation saine confirmée</span>
+          </p>
+          <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:10px;">
+            Les tests réalisés le <strong>27 novembre 2026</strong> avec tous les appareils débranchés affichaient <strong><code>0,000 kW</code></strong> (0,003 kW résiduel ponctuel), confirmant l'<strong>absence de fuite électrique ou de branchement parasite</strong>.
+          </p>
+          <p style="font-size:0.84rem; color:var(--text-muted);">
+            Astuce frigo : Privilégiez un thermostat en position intermédiaire (3/5), un dégivrage régulier et vérifiez le joint de porte plutôt que de couper le frigo toute la nuit.
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="footer-note">
+    Données sauvegardées localement dans votre navigateur (<code>localStorage</code>). Pensez à exporter régulièrement votre fichier JSON de sauvegarde.
+  </div>
+
+  <!-- MODALE DE CONFIRMATION (remplace confirm/alert) -->
+  <div class="modal-backdrop" id="confirmModal">
+    <div class="modal">
+      <div class="modal-title" id="confirmTitle">Confirmation</div>
+      <div class="modal-body" id="confirmBody">Êtes-vous sûr de vouloir effectuer cette action ?</div>
+      <div class="modal-actions">
+        <button class="btn btn-outline" id="confirmCancel">Annuler</button>
+        <button class="btn btn-danger" id="confirmOk" style="padding:9px 16px;">Confirmer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTENEUR TOAST -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    /* =====================================================================
+       DONNÉES PAR DÉFAUT PRÉ-REMPLIES (20 nov. -> 22 déc. 2026)
+       ===================================================================== */
+    const STORAGE_KEY = 'woyofal_tracker_v1';
+    const THEME_KEY = 'woyofal_theme_v1';
+
+    const DEFAULT_DATA = {
+      recharges: [
+        {
+          id: 'rc-1',
+          date: '2026-11-20T13:00',
+          montant: 5000,
+          kwh: 54.30,
+          note: '1ère tranche + redevance mensuelle 429 FCFA déduite'
+        },
+        {
+          id: 'rc-2',
+          date: '2026-11-21T12:00',
+          montant: 5000,
+          kwh: 59.50,
+          note: '1ère tranche sans redevance'
+        },
+        {
+          id: 'rc-3',
+          date: '2026-12-05T11:25',
+          montant: 13100,
+          kwh: 150.75,
+          note: '1ère tranche intégrale 150 kWh + redevance déc. 429 FCFA'
+        }
+      ],
+      releves: [
+        { id: 'rl-1',  date: '2026-11-20T13:00', kwh: 113.80, note: 'Solde initial après achats de novembre' },
+        { id: 'rl-2',  date: '2026-11-26T20:00', kwh: 66.00,  note: '' },
+        { id: 'rl-3',  date: '2026-11-28T12:00', kwh: 54.72,  note: '' },
+        { id: 'rl-4',  date: '2026-11-29T21:40', kwh: 46.11,  note: '' },
+        { id: 'rl-5',  date: '2026-12-02T09:00', kwh: 29.20,  note: 'Relevé corrigé' },
+        { id: 'rl-6',  date: '2026-12-03T11:10', kwh: 21.77,  note: '' },
+        { id: 'rl-7',  date: '2026-12-04T12:29', kwh: 14.45,  note: '' },
+        { id: 'rl-8',  date: '2026-12-05T11:25', kwh: 158.32, note: 'Après recharge de +150.75 kWh' },
+        { id: 'rl-9',  date: '2026-12-09T09:37', kwh: 132.49, note: '' },
+        { id: 'rl-10', date: '2026-12-12T13:54', kwh: 108.77, note: '' },
+        { id: 'rl-11', date: '2026-12-16T18:45', kwh: 80.94,  note: '' },
+        { id: 'rl-12', date: '2026-12-22T20:45', kwh: 31.34,  note: '' }
+      ]
+    };
+
+    let state = loadState();
+    let confirmCallback = null;
+
+    /* =====================================================================
+       PERSISTANCE LOCALSTORAGE & UTILITAIRES
+       ===================================================================== */
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_DATA);
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed.releves) || !Array.isArray(parsed.recharges)) {
+          return structuredClone(DEFAULT_DATA);
+        }
+        return parsed;
+      } catch (e) {
+        return structuredClone(DEFAULT_DATA);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('Erreur de sauvegarde locale (espace plein ou désactivé).');
+      }
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => { el.remove(); }, 3200);
+    }
+
+    function askConfirm(title, body, onOk) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmBody').textContent = body;
+      confirmCallback = onOk;
+      document.getElementById('confirmModal').classList.add('open');
+    }
+
+    document.getElementById('confirmCancel').addEventListener('click', () => {
+      document.getElementById('confirmModal').classList.remove('open');
+      confirmCallback = null;
+    });
+    document.getElementById('confirmOk').addEventListener('click', () => {
+      document.getElementById('confirmModal').classList.remove('open');
+      if (typeof confirmCallback === 'function') confirmCallback();
+      confirmCallback = null;
+    });
+
+    function fmtNum(n, dec = 2) {
+      return Number(n).toLocaleString('fr-FR', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    }
+
+    function fmtDate(iso) {
+      if (!iso) return '--';
+      const d = new Date(iso);
+      return d.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' }) +
+             ' ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function fmtDateShort(iso) {
+      const d = new Date(iso);
+      return d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' });
+    }
+
+    function nowLocalInput() {
+      const d = new Date();
+      const pad = x => String(x).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    /* =====================================================================
+       CALCULS MÉTIER (RELEVÉS, RECHARGES, TRANCHES, AUTONOMIE)
+       ===================================================================== */
+    function computeMetrics() {
+      const releves = [...state.releves].sort((a, b) => new Date(a.date) - new Date(b.date));
+      const recharges = [...state.recharges].sort((a, b) => new Date(a.date) - new Date(b.date));
+
+      const totalKwhAchete = recharges.reduce((s, r) => s + Number(r.kwh), 0);
+      const totalMontant = recharges.reduce((s, r) => s + Number(r.montant), 0);
+      const coutMoyen = totalKwhAchete > 0 ? totalMontant / totalKwhAchete : 0;
+
+      // Calcul détaillé par intervalle
+      const releveRows = releves.map((r, i) => {
+        if (i === 0) {
+          return { ...r, conso: null, dureeJ: null, rythme: null };
+        }
+        const prev = releves[i - 1];
+        const tPrev = new Date(prev.date).getTime();
+        const tCur = new Date(r.date).getTime();
+        const dureeJ = Math.max((tCur - tPrev) / (1000 * 60 * 60 * 24), 0.001);
+
+        // Recharges intervenues strictement après tPrev et jusqu'à tCur (sauf la toute première initiale déjà incluse)
+        const recIntervalle = recharges
+          .filter(rc => {
+            const tr = new Date(rc.date).getTime();
+            return tr > tPrev && tr <= tCur;
+          })
+          .reduce((s, rc) => s + Number(rc.kwh), 0);
+
+        const conso = Math.max(0, Number(prev.kwh) + recIntervalle - Number(r.kwh));
+        const rythme = conso / dureeJ;
+        return { ...r, conso, dureeJ, rythme };
+      });
+
+      const lastRel = releves[releves.length - 1] || null;
+      const firstRel = releves[0] || null;
+
+      const soldeActuel = lastRel ? Number(lastRel.kwh) : 0;
+      const consoCumulee = Math.max(0, totalKwhAchete - soldeActuel);
+
+      let dureeTotaleJ = 0;
+      if (firstRel && lastRel && lastRel !== firstRel) {
+        dureeTotaleJ = Math.max((new Date(lastRel.date) - new Date(firstRel.date)) / (1000 * 60 * 60 * 24), 0.001);
+      }
+      const moyenneGlobale = dureeTotaleJ > 0 ? consoCumulee / dureeTotaleJ : 0;
+
+      const lastRow = releveRows[releveRows.length - 1];
+      const rythmeRecent = (lastRow && lastRow.rythme !== null) ? lastRow.rythme : moyenneGlobale;
+
+      const refRythme = moyenneGlobale > 0 ? moyenneGlobale : 7;
+      const autonomieJ = soldeActuel / refRythme;
+      const echeanceDate = lastRel
+        ? new Date(new Date(lastRel.date).getTime() + autonomieJ * 24 * 60 * 60 * 1000)
+        : null;
+
+      // Mois en cours pour la jauge 1ère tranche (150 kWh)
+      const now = new Date();
+      const kwhMoisCourant = recharges
+        .filter(rc => {
+          const d = new Date(rc.date);
+          return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
+        })
+        .reduce((s, rc) => s + Number(rc.kwh), 0);
+
+      // Mois de référence affiché si aucun achat ce mois-ci (ex: décembre 2026)
+      const refMonthDate = recharges.length > 0 ? new Date(recharges[recharges.length - 1].date) : now;
+      const kwhDernierMoisActif = recharges
+        .filter(rc => {
+          const d = new Date(rc.date);
+          return d.getFullYear() === refMonthDate.getFullYear() && d.getMonth() === refMonthDate.getMonth();
+        })
+        .reduce((s, rc) => s + Number(rc.kwh), 0);
+
+      return {
+        releves, recharges, releveRows,
+        totalKwhAchete, totalMontant, coutMoyen,
+        lastRel, soldeActuel, consoCumulee, dureeTotaleJ,
+        moyenneGlobale, rythmeRecent, autonomieJ, echeanceDate,
+        kwhMoisCourant, kwhDernierMoisActif, refMonthDate
+      };
+    }
+
+    /* =====================================================================
+       RENDU GLOBAL DE L'INTERFACE
+       ===================================================================== */
+    function renderAll() {
+      const m = computeMetrics();
+
+      // KPIs
+      document.getElementById('kpiSolde').textContent = `${fmtNum(m.soldeActuel)} kWh`;
+      document.getElementById('kpiSoldeDate').textContent = m.lastRel ? `Relevé : ${fmtDate(m.lastRel.date)}` : 'Aucun relevé';
+
+      document.getElementById('kpiMoyenneGlobale').textContent = `${fmtNum(m.moyenneGlobale)} kWh/j`;
+      const diffPct = m.moyenneGlobale > 0 ? Math.round((1 - m.moyenneGlobale / 11.3) * 100) : 0;
+      document.getElementById('kpiComparaisonAncien').textContent = diffPct >= 0
+        ? `-${diffPct} % vs ancien compteur (11,3)`
+        : `+${Math.abs(diffPct)} % vs ancien compteur`;
+
+      document.getElementById('kpiRythmeRecent').textContent = `${fmtNum(m.rythmeRecent)} kWh/j`;
+      const lastRow = m.releveRows[m.releveRows.length - 1];
+      document.getElementById('kpiRythmePeriode').textContent = (lastRow && lastRow.dureeJ)
+        ? `Sur les ${fmtNum(lastRow.dureeJ, 1)} derniers jours`
+        : 'Dernière période';
+
+      document.getElementById('kpiAutonomieJours').textContent = `${fmtNum(m.autonomieJ, 1)} jours`;
+      document.getElementById('kpiEcheanceDate').textContent = m.echeanceDate
+        ? `Est. : ${m.echeanceDate.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' })}`
+        : '--';
+
+      document.getElementById('kpiConsoCumulee').textContent = `${fmtNum(m.consoCumulee)} kWh`;
+      document.getElementById('kpiDureeTotale').textContent = `Sur ${fmtNum(m.dureeTotaleJ, 1)} jours de suivi`;
+
+      document.getElementById('kpiCoutMoyen').textContent = `${fmtNum(m.coutMoyen, 2)} F/kWh`;
+      document.getElementById('kpiTotalDepense').textContent = `Total : ${Math.round(m.totalMontant).toLocaleString('fr-FR')} FCFA`;
+
+      // Jauge 1ère tranche
+      const trancheVal = m.kwhMoisCourant > 0 ? m.kwhMoisCourant : m.kwhDernierMoisActif;
+      const pct = Math.min((trancheVal / 150) * 100, 100);
+      const bar = document.getElementById('trancheBar');
+      bar.style.width = `${pct}%`;
+      bar.className = 'progress-bar' + (pct >= 100 ? ' danger' : pct >= 80 ? ' warning' : '');
+      document.getElementById('trancheBadge').textContent = `${fmtNum(trancheVal, 2)} / 150 kWh`;
+      const labelMois = (m.kwhMoisCourant > 0 ? new Date() : m.refMonthDate).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+      document.getElementById('trancheDetailLeft').textContent =
+        trancheVal >= 150
+          ? `1ère tranche épuisée pour ${labelMois} (${fmtNum(trancheVal, 2)} kWh achetés)`
+          : `Reste ${fmtNum(150 - trancheVal, 2)} kWh en 1ère tranche (${labelMois})`;
+
+      // Tableau Relevés
+      document.getElementById('countReleves').textContent = `${m.releveRows.length} relevé${m.releveRows.length > 1 ? 's' : ''}`;
+      const tbodyRel = document.getElementById('tbodyReleves');
+      tbodyRel.innerHTML = m.releveRows.slice().reverse().map(r => `
+        <tr>
+          <td style="white-space:nowrap;">${fmtDate(r.date)}</td>
+          <td class="text-right font-mono"><strong>${fmtNum(r.kwh)}</strong></td>
+          <td class="text-right font-mono">${r.conso !== null ? fmtNum(r.conso) + ' kWh' : '—'}</td>
+          <td class="text-right">${r.dureeJ !== null ? fmtNum(r.dureeJ, 2) + ' j' : '—'}</td>
+          <td class="text-right font-mono">
+            ${r.rythme !== null
+              ? `<span class="badge ${r.rythme > 8 ? 'badge-warning' : 'badge-success'}">${fmtNum(r.rythme)} kWh/j</span>`
+              : '—'}
+          </td>
+          <td style="color:var(--text-muted); font-size:0.82rem;">${r.note || ''}</td>
+          <td class="text-right">
+            <button class="btn btn-danger" onclick="deleteReleve('${r.id}')">Suppr.</button>
+          </td>
+        </tr>
+      `).join('');
+
+      // Tableau Recharges
+      document.getElementById('countRecharges').textContent = `${m.recharges.length} recharge${m.recharges.length > 1 ? 's' : ''}`;
+      const tbodyRec = document.getElementById('tbodyRecharges');
+      tbodyRec.innerHTML = m.recharges.slice().reverse().map(rc => `
+        <tr>
+          <td style="white-space:nowrap;">${fmtDate(rc.date)}</td>
+          <td class="text-right font-mono"><strong>${Math.round(rc.montant).toLocaleString('fr-FR')} F</strong></td>
+          <td class="text-right font-mono">+${fmtNum(rc.kwh)} kWh</td>
+          <td class="text-right font-mono">${fmtNum(rc.montant / rc.kwh, 2)} F</td>
+          <td style="color:var(--text-muted); font-size:0.82rem;">${rc.note || ''}</td>
+          <td class="text-right">
+            <button class="btn btn-danger" onclick="deleteRecharge('${rc.id}')">Suppr.</button>
+          </td>
+        </tr>
+      `).join('');
+
+      // Graphiques SVG
+      renderSoldeChart(m.releves);
+      renderRythmeChart(m.releveRows);
+    }
+
+    /* =====================================================================
+       GRAPHIQUES SVG AUTONOMES (100 % HORS LIGNE)
+       ===================================================================== */
+    function renderSoldeChart(releves) {
+      const box = document.getElementById('chartSoldeContainer');
+      const tip = document.getElementById('chartSoldeTooltip');
+      if (releves.length < 2) {
+        box.innerHTML = '<div style="padding:30px; text-align:center; color:var(--text-muted);">Ajoutez au moins 2 relevés pour afficher la courbe.</div>';
+        return;
+      }
+
+      const W = 520, H = 220, padL = 42, padR = 16, padT = 16, padB = 34;
+      const maxKwh = Math.max(...releves.map(r => Number(r.kwh)), 20) * 1.1;
+      const xs = i => padL + (i / (releves.length - 1)) * (W - padL - padR);
+      const ys = v => padT + (1 - v / maxKwh) * (H - padT - padB);
+
+      const pts = releves.map((r, i) => `${xs(i).toFixed(1)},${ys(r.kwh).toFixed(1)}`).join(' ');
+      const areaPts = `${padL},${H - padB} ${pts} ${xs(releves.length - 1).toFixed(1)},${H - padB}`;
+
+      let grid = '';
+      for (let g = 0; g <= 4; g++) {
+        const val = (maxKwh / 4) * g;
+        const y = ys(val);
+        grid += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--border)" stroke-dasharray="3,3" />
+                 <text x="${padL - 6}" y="${y + 4}" text-anchor="end" font-size="10" fill="var(--text-muted)">${Math.round(val)}</text>`;
+      }
+
+      const circles = releves.map((r, i) => {
+        const cx = xs(i).toFixed(1);
+        const cy = ys(r.kwh).toFixed(1);
+        const lbl = (i === 0 || i === releves.length - 1 || i % Math.ceil(releves.length / 5) === 0)
+          ? `<text x="${cx}" y="${H - 12}" text-anchor="middle" font-size="10" fill="var(--text-muted)">${fmtDateShort(r.date)}</text>`
+          : '';
+        return `${lbl}<circle cx="${cx}" cy="${cy}" r="5" fill="var(--primary)" stroke="var(--surface)" stroke-width="2" style="cursor:pointer" data-idx="${i}" />`;
+      }).join('');
+
+      box.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" class="chart-svg">
+          ${grid}
+          <polygon points="${areaPts}" fill="var(--primary-soft)" />
+          <polyline points="${pts}" fill="none" stroke="var(--primary)" stroke-width="2.5" stroke-linejoin="round" />
+          ${circles}
+        </svg>`;
+
+      box.querySelectorAll('circle').forEach(c => {
+        const show = () => {
+          const r = releves[Number(c.dataset.idx)];
+          tip.textContent = `${fmtDate(r.date)} → ${fmtNum(r.kwh)} kWh restants${r.note ? ' (' + r.note + ')' : ''}`;
+        };
+        c.addEventListener('mouseenter', show);
+        c.addEventListener('click', show);
+      });
+    }
+
+    function renderRythmeChart(rows) {
+      const box = document.getElementById('chartRythmeContainer');
+      const tip = document.getElementById('chartRythmeTooltip');
+      const intervals = rows.filter(r => r.rythme !== null);
+      if (intervals.length === 0) {
+        box.innerHTML = '<div style="padding:30px; text-align:center; color:var(--text-muted);">En attente de données de période.</div>';
+        return;
+      }
+
+      const W = 520, H = 220, padL = 36, padR = 14, padT = 16, padB = 34;
+      const maxR = Math.max(...intervals.map(r => r.rythme), 10) * 1.15;
+      const bw = (W - padL - padR) / intervals.length;
+      const ys = v => padT + (1 - v / maxR) * (H - padT - padB);
+
+      let grid = '';
+      for (let g = 0; g <= 4; g++) {
+        const val = (maxR / 4) * g;
+        const y = ys(val);
+        grid += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--border)" stroke-dasharray="3,3" />
+                 <text x="${padL - 5}" y="${y + 4}" text-anchor="end" font-size="10" fill="var(--text-muted)">${val.toFixed(0)}</text>`;
+      }
+
+      const bars = intervals.map((r, i) => {
+        const x = padL + i * bw + bw * 0.16;
+        const w = Math.max(bw * 0.68, 6);
+        const y = ys(r.rythme);
+        const h = Math.max(H - padB - y, 2);
+        const color = r.rythme > 8 ? 'var(--warning)' : 'var(--success)';
+        return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="5" fill="${color}" style="cursor:pointer" data-idx="${i}" />
+                <text x="${(x + w / 2).toFixed(1)}" y="${H - 12}" text-anchor="middle" font-size="9.5" fill="var(--text-muted)">${fmtDateShort(r.date)}</text>`;
+      }).join('');
+
+      box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="chart-svg">${grid}${bars}</svg>`;
+
+      box.querySelectorAll('rect').forEach(rect => {
+        const show = () => {
+          const r = intervals[Number(rect.dataset.idx)];
+          tip.textContent = `Période jusqu'au ${fmtDate(r.date)} : ${fmtNum(r.conso)} kWh en ${fmtNum(r.dureeJ, 1)} j → ${fmtNum(r.rythme)} kWh/jour`;
+        };
+        rect.addEventListener('mouseenter', show);
+        rect.addEventListener('click', show);
+      });
+    }
+
+    /* =====================================================================
+       SIMULATEUR TARIFAIRE WOYOFAL (DOMESTIQUE PETITE PUISSANCE)
+       ===================================================================== */
+    function updateSimulator() {
+      const montant = Math.max(0, Number(document.getElementById('simMontant').value) || 0);
+      const dejaAchete = Math.max(0, Number(document.getElementById('simDejaAchete').value) || 0);
+      const deductRedevance = document.getElementById('simRedevance').checked;
+
+      const P_T1 = 82.00 * 1.025;          // ~84.05 F TTC / kWh
+      const P_T2 = 136.49 * 1.025;         // ~139.90 F TTC / kWh
+      const P_T3 = 136.49 * 1.025 * 1.18;  // ~165.08 F TTC / kWh
+
+      let restant = Math.max(0, montant - (deductRedevance ? 429 : 0));
+      let pos = dejaAchete;
+      let kwhT1 = 0, kwhT2 = 0, kwhT3 = 0;
+
+      if (pos < 150 && restant > 0) {
+        const cap = 150 - pos;
+        const possible = restant / P_T1;
+        kwhT1 = Math.min(cap, possible);
+        restant -= kwhT1 * P_T1;
+        pos += kwhT1;
+      }
+      if (pos < 250 && restant > 0) {
+        const cap = 250 - pos;
+        const possible = restant / P_T2;
+        kwhT2 = Math.min(cap, possible);
+        restant -= kwhT2 * P_T2;
+        pos += kwhT2;
+      }
+      if (restant > 0) {
+        kwhT3 = restant / P_T3;
+      }
+
+      const totalKwh = kwhT1 + kwhT2 + kwhT3;
+      const prixEff = totalKwh > 0 ? montant / totalKwh : 0;
+
+      document.getElementById('simResult').innerHTML = `
+        <div><div class="kpi-label">kWh estimés</div><div style="font-size:1.25rem; font-weight:800; color:var(--primary);">+${fmtNum(totalKwh)} kWh</div></div>
+        <div><div class="kpi-label">Prix moyen</div><div style="font-size:1.1rem; font-weight:700;">${fmtNum(prixEff, 2)} F/kWh</div></div>
+        <div><div class="kpi-label">Détail tranches</div><div style="font-size:0.8rem; color:var(--text-muted);">
+          T1: ${fmtNum(kwhT1)} • T2: ${fmtNum(kwhT2)} • T3: ${fmtNum(kwhT3)}
+        </div></div>
+      `;
+    }
+
+    ['simMontant', 'simDejaAchete', 'simRedevance'].forEach(id => {
+      document.getElementById(id).addEventListener('input', updateSimulator);
+      document.getElementById(id).addEventListener('change', updateSimulator);
+    });
+
+    /* =====================================================================
+       ACTIONS : AJOUT / SUPPRESSION / EXPORT / IMPORT / RESET
+       ===================================================================== */
+    function addReleve(date, kwh, note) {
+      state.releves.push({ id: 'rl-' + Date.now(), date, kwh: Number(kwh), note: note.trim() });
+      saveState();
+      renderAll();
+      showToast(`Relevé enregistré (${fmtNum(kwh)} kWh).`);
+    }
+
+    document.getElementById('formQuickReleve').addEventListener('submit', e => {
+      e.preventDefault();
+      addReleve(
+        document.getElementById('quickDate').value,
+        document.getElementById('quickKwh').value,
+        document.getElementById('quickNote').value
+      );
+      e.target.reset();
+      document.getElementById('quickDate').value = nowLocalInput();
+    });
+
+    document.getElementById('formAddReleve').addEventListener('submit', e => {
+      e.preventDefault();
+      addReleve(
+        document.getElementById('relDate').value,
+        document.getElementById('relKwh').value,
+        document.getElementById('relNote').value
+      );
+      e.target.reset();
+      document.getElementById('relDate').value = nowLocalInput();
+    });
+
+    document.getElementById('formAddRecharge').addEventListener('submit', e => {
+      e.preventDefault();
+      const date = document.getElementById('recDate').value;
+      const montant = Number(document.getElementById('recMontant').value);
+      const kwh = Number(document.getElementById('recKwh').value);
+      const note = document.getElementById('recNote').value.trim();
+      state.recharges.push({ id: 'rc-' + Date.now(), date, montant, kwh, note });
+      saveState();
+      renderAll();
+      e.target.reset();
+      document.getElementById('recDate').value = nowLocalInput();
+      showToast(`Recharge de ${montant} F (+${fmtNum(kwh)} kWh) enregistrée.`);
+    });
+
+    window.deleteReleve = id => {
+      askConfirm('Supprimer ce relevé ?', 'Cette entrée sera retirée de votre historique local.', () => {
+        state.releves = state.releves.filter(r => r.id !== id);
+        saveState();
+        renderAll();
+        showToast('Relevé supprimé.');
+      });
+    };
+
+    window.deleteRecharge = id => {
+      askConfirm('Supprimer cette recharge ?', 'Le total acheté et les moyennes seront recalculés.', () => {
+        state.recharges = state.recharges.filter(r => r.id !== id);
+        saveState();
+        renderAll();
+        showToast('Recharge supprimée.');
+      });
+    };
+
+    // Export JSON
+    document.getElementById('btnExportJson').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `suivi_woyofal_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      showToast('Sauvegarde JSON téléchargée.');
+    });
+
+    // Export CSV
+    document.getElementById('btnExportCsv').addEventListener('click', () => {
+      const m = computeMetrics();
+      const lines = ['Type;Date;Montant_FCFA;Solde_ou_kWh;Conso_Periode_kWh;Rythme_kWh_jour;Note'];
+      m.recharges.forEach(rc => {
+        lines.push(`RECHARGE;${rc.date};${rc.montant};${rc.kwh};;;"${(rc.note || '').replace(/"/g, '""')}"`);
+      });
+      m.releveRows.forEach(rl => {
+        lines.push(`RELEVE;${rl.date};;${rl.kwh};${rl.conso !== null ? rl.conso.toFixed(2) : ''};${rl.rythme !== null ? rl.rythme.toFixed(2) : ''};"${(rl.note || '').replace(/"/g, '""')}"`);
+      });
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `suivi_woyofal_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      showToast('Export CSV téléchargé.');
+    });
+
+    // Import JSON
+    document.getElementById('inputImportJson').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          if (!Array.isArray(data.releves) || !Array.isArray(data.recharges)) {
+            throw new Error('Format invalide');
+          }
+          state = data;
+          saveState();
+          renderAll();
+          showToast('Données JSON importées avec succès.');
+        } catch (err) {
+          showToast('Fichier JSON invalide.');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    // Réinitialiser
+    document.getElementById('btnReset').addEventListener('click', () => {
+      askConfirm(
+        'Réinitialiser les données ?',
+        'Vos ajouts manuels seront remplacés par l’historique initial du 20 nov. au 22 déc. 2026.',
+        () => {
+          state = structuredClone(DEFAULT_DATA);
+          saveState();
+          renderAll();
+          showToast('Données réinitialisées par défaut.');
+        }
+      );
+    });
+
+    /* =====================================================================
+       NAVIGATION ONGLETS & THÈME CLAIR/SOMBRE
+       ===================================================================== */
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      document.getElementById('btnTheme').textContent = theme === 'dark' ? '☀️' : '🌙';
+      try { localStorage.setItem(THEME_KEY, theme); } catch (e) {}
+    }
+
+    document.getElementById('btnTheme').addEventListener('click', () => {
+      const cur = document.documentElement.getAttribute('data-theme') || 'light';
+      applyTheme(cur === 'dark' ? 'light' : 'dark');
+    });
+
+    // Initialisation au chargement
+    (function init() {
+      const savedTheme = localStorage.getItem(THEME_KEY) ||
+        (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      applyTheme(savedTheme);
+
+      const nowStr = nowLocalInput();
+      document.getElementById('quickDate').value = nowStr;
+      document.getElementById('relDate').value = nowStr;
+      document.getElementById('recDate').value = nowStr;
+
+      updateSimulator();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
